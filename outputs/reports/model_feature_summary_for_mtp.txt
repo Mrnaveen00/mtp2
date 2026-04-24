@@ -1,0 +1,83 @@
+MTP2 Feature Set Summary for Results Section
+
+This file documents the feature sets used in the three model stages:
+1) Baseline GBRT (all features)
+2) GBRT with selected features
+3) Tuned GBRT (selected features + hyperparameter tuning)
+
+========================================
+A) Baseline GBRT (All Features)
+========================================
+Feature matrix source: outputs/step5_features.csv
+Model input columns exclude: record_id, pdb_id
+
+Total numeric features used in baseline model: 29
+
+Full baseline feature list:
+1. atom_count
+2. protein_residue_count
+3. rna_residue_count
+4. protein_chain_count
+5. rna_chain_count
+6. protein_mw_proxy
+7. hydrophobic_count
+8. hydrophilic_count
+9. charged_count
+10. polar_count
+11. aromatic_positive_count
+12. hydrophobic_pct
+13. hydrophilic_pct
+14. charged_pct
+15. polar_pct
+16. aromatic_positive_pct
+17. rna_a_count
+18. rna_u_count
+19. rna_c_count
+20. rna_g_count
+21. rna_mw_proxy
+22. protein_chain_match_ratio
+23. rna_chain_match_ratio
+24. helix_residue_count
+25. sheet_residue_count
+26. helix_pct
+27. sheet_pct
+28. helix_mw_proxy
+29. sheet_mw_proxy
+
+Category usage in baseline:
+- class_I_single_stranded: all 29 features
+- class_II_duplex: all 29 features
+- class_III_tRNA: all 29 features
+- class_IV_loop: all 29 features
+- class_V_small_fragment: all 29 features
+- class_VI_misc: all 29 features
+
+========================================
+B) GBRT with Selected Features
+========================================
+Selected-feature source: outputs/step9_selected_model_metrics.csv
+
+Category-wise selected features:
+- class_I_single_stranded (2): polar_pct, rna_c_count
+- class_II_duplex (3): polar_count, hydrophilic_pct, aromatic_positive_count
+- class_III_tRNA (1): sheet_pct
+- class_IV_loop (1): aromatic_positive_count
+- class_V_small_fragment (3): rna_residue_count, atom_count, rna_u_count
+- class_VI_misc (2): rna_residue_count, aromatic_positive_count
+
+========================================
+C) Tuned GBRT
+========================================
+Tuned-feature source: outputs/step10_tuned_metrics.csv
+
+Category-wise features used after tuning:
+- class_I_single_stranded (2): polar_pct, rna_c_count
+- class_II_duplex (3): polar_count, hydrophilic_pct, aromatic_positive_count
+- class_III_tRNA (1): sheet_pct
+- class_IV_loop (1): aromatic_positive_count
+- class_V_small_fragment (3): rna_residue_count, atom_count, rna_u_count
+- class_VI_misc (2): rna_residue_count, aromatic_positive_count
+
+Note:
+- In this pipeline run, the tuned GBRT keeps the same selected feature subset per class as step9.
+- Tuning changes hyperparameters (best_params_json in step10_tuned_metrics.csv), not the feature subset.

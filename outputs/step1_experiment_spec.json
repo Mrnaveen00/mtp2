@@ -1,0 +1,24 @@
+{
+  "step": "Step 1",
+  "paper_mode": "PredPRBA-like",
+  "dataset_source": "Datasets/data_table.xls",
+  "objective": "Predict protein-RNA binding affinity as regression",
+  "target": {
+    "primary": "delta_g_kcal_mol",
+    "secondary": "pkd",
+    "notes": "PredPRBA reports DeltaG as main target. We keep pKd for comparison runs."
+  },
+  "metrics": {
+    "primary": "pearson_r",
+    "secondary": [
+      "mae",
+      "r2"
+    ]
+  },
+  "validation_protocol": {
+    "primary": "class-wise LOOCV",
+    "notes": "Six RNA-structure classes as in PredPRBA."
+  },
+  "model_family": "GBRT",
+  "random_seed": 42
+}

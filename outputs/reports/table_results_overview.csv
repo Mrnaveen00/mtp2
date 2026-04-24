@@ -1,0 +1,10 @@
+metric,value
+mean_pearson_baseline_all_features,-0.09597659533616017
+mean_pearson_feature_selected,0.6508608886100583
+mean_pearson_tuned_selected_features,0.7145993595001049
+improvement_tuned_vs_feature_selected,0.06373847089004658
+improvement_tuned_vs_baseline,0.8105759548362651
+tuned_mean_mae,1.1694781233318083
+tuned_mean_r2,0.4357675436105662
+n_classes_with_pearson_ge_0_7,3.0
+n_classes_with_pearson_ge_0_8,2.0

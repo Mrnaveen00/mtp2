@@ -1,0 +1,10 @@
+{
+  "rows_total": 103,
+  "rows_with_issues": 0,
+  "issue_counts": {
+    "missing_pdb_id": 0,
+    "duplicate_pdb_id": 0,
+    "missing_delta_g": 0,
+    "missing_rna_class": 0
+  }
+}

@@ -1,0 +1,7 @@
+group,n_samples,base_selected_features,n_aug_features,pearson_r,mae,r2,best_params_json
+class_III_tRNA,8,polar_pct,3,0.5721911670383145,1.3103771493977314,0.3264164857548194,"{""learning_rate"": 0.03, ""max_depth"": 2, ""min_samples_leaf"": 2, ""n_estimators"": 100, ""subsample"": 1.0}"
+class_II_duplex,34,polar_count|hydrophobic_pct|hydrophilic_count,15,0.4215201618169793,1.6211643440624206,0.05525643251853074,"{""learning_rate"": 0.05, ""max_depth"": 2, ""min_samples_leaf"": 1, ""n_estimators"": 300, ""subsample"": 0.8}"
+class_IV_loop,9,protein_mw_proxy,3,0.5280636885727127,1.0170906666994481,-0.2488129174453071,"{""learning_rate"": 0.05, ""max_depth"": 2, ""min_samples_leaf"": 1, ""n_estimators"": 300, ""subsample"": 1.0}"
+class_I_single_stranded,21,polar_pct|rna_c_count,8,0.6550543866710161,1.4903833482325102,0.4028910498714592,"{""learning_rate"": 0.05, ""max_depth"": 2, ""min_samples_leaf"": 2, ""n_estimators"": 300, ""subsample"": 1.0}"
+class_VI_misc,20,rna_residue_count|polar_pct|rna_mw_proxy,15,0.5942356947880714,1.006657411733246,0.30967010404581263,"{""learning_rate"": 0.1, ""max_depth"": 2, ""min_samples_leaf"": 1, ""n_estimators"": 300, ""subsample"": 1.0}"
+class_V_small_fragment,11,atom_count,3,0.4319648438336845,1.890363863177867,0.0621521034306427,"{""learning_rate"": 0.05, ""max_depth"": 3, ""min_samples_leaf"": 2, ""n_estimators"": 100, ""subsample"": 1.0}"

@@ -1,0 +1,11 @@
+feature,count
+aromatic_positive_count,2
+rna_c_count,2
+rna_residue_count,2
+sheet_pct,1
+polar_count,1
+protein_hbond_capacity,1
+polar_pct,1
+atom_count,1
+rna_au_count,1
+protein_hbond_capacity_pct,1

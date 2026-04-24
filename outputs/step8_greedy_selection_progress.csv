@@ -1,0 +1,14 @@
+group,step,added_feature,selected_features,pearson_r
+class_III_tRNA,1,sheet_pct,sheet_pct,0.5741997681771168
+class_II_duplex,1,polar_count,polar_count,0.3777921462862641
+class_II_duplex,2,protein_hbond_capacity,polar_count|protein_hbond_capacity,0.4834034001003573
+class_II_duplex,3,rna_c_count,polar_count|protein_hbond_capacity|rna_c_count,0.5380927679926016
+class_IV_loop,1,aromatic_positive_count,aromatic_positive_count,0.708415337909898
+class_I_single_stranded,1,polar_pct,polar_pct,0.5400368545333054
+class_I_single_stranded,2,rna_c_count,polar_pct|rna_c_count,0.8037690439956323
+class_VI_misc,1,rna_residue_count,rna_residue_count,0.42625850400661563
+class_VI_misc,2,aromatic_positive_count,rna_residue_count|aromatic_positive_count,0.5049826678717751
+class_V_small_fragment,1,rna_residue_count,rna_residue_count,0.6506885274592337
+class_V_small_fragment,2,atom_count,rna_residue_count|atom_count,0.7033691476461446
+class_V_small_fragment,3,rna_u_count,rna_residue_count|atom_count|rna_u_count,0.7685183690971876
+class_V_small_fragment,4,sheet_pct,rna_residue_count|atom_count|rna_u_count|sheet_pct,0.7963443225863162

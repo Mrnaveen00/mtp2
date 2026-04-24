@@ -1,0 +1,46 @@
+{
+  "target": "delta_g_kcal_mol",
+  "n_groups_evaluated": 6,
+  "comparison_vs_step5": [
+    {
+      "group": "class_III_tRNA",
+      "pearson_step5_full": -0.4946644372335658,
+      "pearson_step9_selected": 0.5741997681771168,
+      "delta": 1.0688642054106827
+    },
+    {
+      "group": "class_II_duplex",
+      "pearson_step5_full": -0.1497522195186016,
+      "pearson_step9_selected": 0.5309426316536585,
+      "delta": 0.6806948511722601
+    },
+    {
+      "group": "class_IV_loop",
+      "pearson_step5_full": -0.1564591151651517,
+      "pearson_step9_selected": 0.708415337909898,
+      "delta": 0.8648744530750496
+    },
+    {
+      "group": "class_I_single_stranded",
+      "pearson_step5_full": 0.2159733907566051,
+      "pearson_step9_selected": 0.8072484564494482,
+      "delta": 0.5912750656928432
+    },
+    {
+      "group": "class_VI_misc",
+      "pearson_step5_full": 0.0332804533982656,
+      "pearson_step9_selected": 0.5016029532916583,
+      "delta": 0.4683224998933927
+    },
+    {
+      "group": "class_V_small_fragment",
+      "pearson_step5_full": -0.0242376442545127,
+      "pearson_step9_selected": 0.7659891557716244,
+      "delta": 0.7902268000261371
+    }
+  ],
+  "outputs": {
+    "metrics": "C:\\Users\\Naveen\\Desktop\\MTP2\\outputs\\step9_selected_model_metrics.csv",
+    "predictions": "C:\\Users\\Naveen\\Desktop\\MTP2\\outputs\\step9_selected_model_predictions.csv"
+  }
+}

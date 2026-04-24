@@ -1,0 +1,122 @@
+{
+  "artifact_name": "affinity_models_bundle",
+  "version": "1.0",
+  "created_at_utc": "2026-04-24T17:53:24.155616+00:00",
+  "target": "delta_g_kcal_mol",
+  "n_total_samples": 103,
+  "n_feature_columns": 45,
+  "n_group_models": 6,
+  "groups": {
+    "class_III_tRNA": {
+      "n_samples": 8,
+      "selected_features": [
+        "sheet_pct"
+      ],
+      "params": {
+        "learning_rate": 0.1,
+        "max_depth": 2,
+        "min_samples_leaf": 2,
+        "n_estimators": 300,
+        "subsample": 0.8
+      }
+    },
+    "class_II_duplex": {
+      "n_samples": 34,
+      "selected_features": [
+        "polar_count",
+        "protein_hbond_capacity",
+        "rna_c_count"
+      ],
+      "params": {
+        "learning_rate": 0.1,
+        "max_depth": 2,
+        "min_samples_leaf": 2,
+        "n_estimators": 300,
+        "subsample": 0.8
+      }
+    },
+    "class_IV_loop": {
+      "n_samples": 9,
+      "selected_features": [
+        "aromatic_positive_count"
+      ],
+      "params": {
+        "learning_rate": 0.1,
+        "max_depth": 3,
+        "min_samples_leaf": 2,
+        "n_estimators": 300,
+        "subsample": 1.0
+      }
+    },
+    "class_I_single_stranded": {
+      "n_samples": 21,
+      "selected_features": [
+        "polar_pct",
+        "rna_c_count"
+      ],
+      "params": {
+        "learning_rate": 0.03,
+        "max_depth": 3,
+        "min_samples_leaf": 2,
+        "n_estimators": 100,
+        "subsample": 1.0
+      }
+    },
+    "class_VI_misc": {
+      "n_samples": 20,
+      "selected_features": [
+        "rna_residue_count",
+        "aromatic_positive_count"
+      ],
+      "params": {
+        "learning_rate": 0.1,
+        "max_depth": 2,
+        "min_samples_leaf": 2,
+        "n_estimators": 100,
+        "subsample": 0.8
+      }
+    },
+    "class_V_small_fragment": {
+      "n_samples": 11,
+      "selected_features": [
+        "rna_residue_count",
+        "atom_count",
+        "rna_au_count",
+        "protein_hbond_capacity_pct"
+      ],
+      "params": {
+        "learning_rate": 0.03,
+        "max_depth": 3,
+        "min_samples_leaf": 1,
+        "n_estimators": 300,
+        "subsample": 0.8
+      }
+    }
+  },
+  "global_fallback": {
+    "n_samples": 103,
+    "selected_features": [
+      "aromatic_positive_count",
+      "atom_count",
+      "polar_count",
+      "polar_pct",
+      "protein_hbond_capacity",
+      "protein_hbond_capacity_pct",
+      "rna_au_count",
+      "rna_c_count",
+      "rna_residue_count",
+      "sheet_pct"
+    ],
+    "params": {
+      "learning_rate": 0.1,
+      "max_depth": 2,
+      "min_samples_leaf": 2,
+      "n_estimators": 300,
+      "subsample": 0.8
+    }
+  },
+  "outputs": {
+    "pkl": "C:\\Users\\Naveen\\Desktop\\MTP2\\outputs\\model_artifacts\\affinity_models_bundle.pkl",
+    "manifest": "C:\\Users\\Naveen\\Desktop\\MTP2\\outputs\\model_artifacts\\affinity_models_manifest.json"
+  }
+}

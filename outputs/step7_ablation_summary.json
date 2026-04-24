@@ -1,0 +1,15 @@
+{
+  "target": "delta_g_kcal_mol",
+  "n_metric_rows": 30,
+  "feature_subsets": {
+    "full_features": 21,
+    "protein_only": 13,
+    "rna_only": 7,
+    "sequence_like_only": 18,
+    "structure_like_only": 3
+  },
+  "outputs": {
+    "metrics": "C:\\Users\\Naveen\\Desktop\\MTP2\\outputs\\step7_ablation_metrics.csv",
+    "predictions": "C:\\Users\\Naveen\\Desktop\\MTP2\\outputs\\step7_ablation_predictions.csv"
+  }
+}

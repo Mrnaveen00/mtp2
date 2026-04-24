@@ -1,0 +1,1921 @@
+TECHNOLOGY AND CODE
+published: 02 August 2019
+doi: 10.3389/fgene.2019.00637
+
+PredPRBA: Prediction of Protein-
+RNA Binding Affinity Using Gradient 
+Boosted Regression Trees
+
+Lei Deng 1,2, Wenyi Yang 1 and Hui Liu 3*
+
+1 School of Computer Science and Engineering, Central South University, Changsha, China, 2 School of Software, Xinjiang 
+University, Urumqi, China, 3 Lab of Information Management, Changzhou University, Changzhou, China
+
+Protein-RNA  interactions  play  essential  roles  in  many  biological  aspects.  Quantifying 
+the binding affinity of protein-RNA complexes is helpful to the understanding of protein-
+RNA  recognition  mechanisms  and  identification  of  strong  binding  partners.  Due  to 
+experimentally  measured  protein-RNA  binding  affinity  data  available  is  still  limited  to 
+date, there is a pressing demand for accurate and reliable computational approaches. 
+In this paper, we propose a computational approach, PredPRBA, which can effectively 
+predict protein-RNA binding affinity using gradient boosted regression trees. We build a 
+dataset of protein-RNA binding affinity that includes 103 protein-RNA complex structures 
+manually  collected  from  related  literature.  Then,  we  generate  37  kinds  of  sequence 
+and  structural  features  and  explore  the  relationship  between  the  features  and  protein-
+RNA binding affinity. We find that the binding affinity mainly depends on the structure of 
+RNA  molecules.  According  to  the  type  of  RNA  associated  with  proteins  composed  of 
+the protein-RNA complex, we split the 103 protein-RNA complexes into six categories. 
+For  each  category,  we  build  a  gradient  boosted  regression  tree  (GBRT)  model  based 
+on  the  generated  features.  We  perform  a  comprehensive  evaluation  for  the  proposed 
+method  on  the  binding  affinity  dataset  using  leave-one-out  cross-validation.  We  show 
+that PredPRBA achieves correlations ranging from 0.723 to 0.897 among six categories, 
+which is significantly better than other typical regression methods and the pioneer protein-
+RNA binding affinity predictor SPOT-Seq-RNA. In addition, a user-friendly web server has 
+been developed to predict the binding affinity of protein-RNA complexes. The PredPRBA 
+webserver is freely available at http://PredPRBA.denglab.org/.
+
+Keywords:  protein-RNA  interactions,  computational  approaches,  binding  affinity,  gradient  boosted  regression 
+tree, sequence and structural features
+
+INTRODUCTION
+
+Edited by: 
+Gajendra PS Raghava,  
+Indraprastha Institute of Information 
+Technology Delhi, India
+
+Reviewed by: 
+Leyi Wei,  
+Tianjin University, China 
+Zhi-Ping Liu,  
+Shandong University, China
+
+*Correspondence: 
+Hui Liu 
+hliu@cczu.edu.cn
+
+Specialty section: 
+This article was submitted to 
+Bioinformatics and  
+Computational Biology,  
+a section of the journal  
+Frontiers in Genetics
+
+Received: 03 April 2019
+Accepted: 18 June 2019
+Published: 02 August 2019
+
+Citation: 
+Deng L, Yang W and Liu H (2019) 
+PredPRBA: Prediction of Protein-
+RNA Binding Affinity Using Gradient 
+Boosted Regression Trees.  
+Front. Genet. 10:637.  
+doi: 10.3389/fgene.2019.00637
+
+Protein-RNA interactions play a crucial role in many biological processes, such as gene expression 
+and  its  regulation  (Keene,  2007;  Glisovic  et  al.,  2008).  To  understand  the  mechanisms  of  these 
+biological  processes,  the  three-dimensional  atomic  structure  of  proteins  and  RNAs  in  bound 
+and  unbound  conformations  is  essential.  However,  dissecting  the  3D  structure  of  protein-RNA 
+complexes by X-ray crystallography and nuclear magnetic resonance spectroscopy is difficult and 
+slow to date, due to the flexibility of the interacting partners of protein-RNA complexes.
+
+Frontiers in Genetics  |  www.frontiersin.org
+
+1
+
+August 2019  |  Volume 10  |  Article 637
+
+Deng et al.
+
+PredPRBA
+
+In  the  past  decade,  many  methods  have  been  developed  to 
+identify  protein-RNA  interactions  via  experimental  technique 
+(Hafner et al., 2010) and computational prediction (Kim et al., 
+2006; Zhao et al., 2010; Fernandez et al., 2011; Dror et al., 2012; 
+Liu  and  Miao,  2016).  Setny  and  Zacharias  (2011)  developed 
+a  coarse-grained  force  field  for  protein-RNA  docking  and 
+identified one of seven unbound protein-RNA cases from top 100 
+predicted samples. Tuszynska and Bujnicki (2011) published two 
+knowledge-based  scoring  functions  that  were  tested  on  eight 
+unbound protein-RNA docking baits produced by the GRAMM 
+program.  Their  results  showed  that  these  potentials  were 
+identified near the natural structure in four of the eight samples. 
+Meanwhile, Li et al. (2012) raised a question about the propensity 
+of  residues-nucleotides,  and  they  found  that  the  secondary 
+structure  of  RNA  plays  a  crucial  role  in  predicting  residue 
+nucleotide  propensity  potential.  To  evaluate  the  performance 
+of  these  computational  methods,  Barik  et  al.  published  a 
+protein-RNA  docking  benchmark  (Barik  and  Bahadur,  2012), 
+which  significantly  increased  the  number  of  experimentally 
+determined protein-RNA complex structures and their unbound 
+structures in the Protein Data Bank (PDB) (Berman et al., 2000). 
+The  protein-RNA  docking  benchmark  dataset  has  been  widely 
+used  to  develop  computational  methods  for  studying  protein-
+RNA  interactions,  including  docking  (Guilhot-Gaudeffroy  et  al., 
+2014; Guo et al., 2013; Iwakiri et al., 2016) and knowledge-based 
+scoring functions (Huang and Zou, 2014; Yan and Wang, 2013) for 
+the prediction of RNA binding sites in protein structures (Miao 
+and Westhof, 2015), role of water molecules at the protein-RNA 
+interface  (Barik  and  Bahadur,  2014),  and  discovery  of  binding 
+hotspots at the protein-RNA interface (Barik et al., 2015).
+
+Although  the  protein-RNA  docking  benchmark  has  played 
+an important role in studying multiple aspects of protein-RNA 
+interactions,  it  is  still  somewhat  inefficient  in  quantifying  the 
+binding affinity of proteins-RNA interaction. The standard non-
+redundant dataset of protein-RNA complexes is a prerequisite 
+for  the  development  and  validation  of  protein-RNA  binding 
+affinity studies. Since lack of protein-RNA binding affinity data 
+sets  has  become  a  bottleneck  in  the  development  of  more 
+accurate scoring functions, Yang et al. (2013) developed a dataset 
+of  protein-RNA  binding  affinity  in  2013,  which  includes  the 
+quantitative  binding  affinities  of  73  protein-RNA  complexes. 
+However,  few  methods  for  predicting  the  binding  affinity  of 
+protein-RNA complexes have been developed.
+
+In  this  work,  we  have  developed  a  method,  referred  to  as 
+PredPRBA,  to  predict  the  quantitative  binding  affinity  of 
+protein-RNA complexes. The flowchart of our method is shown 
+in  Figure  1.  We  classified  the  protein-RNA  complexes  into  six 
+categories  based  on  the  type  of  RNA  interacting  with  proteins 
+Bahadur  et  al.  (2008),  and  set  up  gradient  boosted  regression 
+trees  (GBRT)  (Temel  et  al.,  2014)  models  for  predicting  the 
+binding  affinity  of  each  class  of  complexes.  For  each  class  of 
+protein-RNA complexes, we have conducted systematic analysis 
+on the importance of features in predicting the binding affinity 
+and found that the structural features play a vital role in governing 
+protein-RNA  binding  affinity.  Our  method  showed  correlation 
+coefficients ranging from 0.723 to 0.897 on leave-one-out cross-
+validations.  We  have  conducted  a  performance  comparison 
+
+of  our  method  with  several  typical  regression  methods  and 
+an  existing  binding  affinity  predictive  method,  the  empirical 
+experiments have illustrated that our method achieved the best 
+performance.  To  our  knowledge,  the  dataset  of  quantitative 
+binding affinity of protein-RNA complexes we built is the largest 
+one to date. Also, PredPRBA is the first devoted to the prediction 
+of quantitative protein-RNA binding affinity. In addition, a user-
+friendly  web  server  has  been  developed  to  predict  the  binding 
+affinity of protein-RNA complexes.
+
+MATERIALS AND METHODS
+
+Dataset
+We  primarily  collect  173  protein-RNA  complexes  to  extract 
+quantitative  protein-RNA  binding  affinity,  among  which  73 
+complexes  come  from  a  non-redundant  protein-RNA  binding 
+benchmark dataset (Yang et al., 2013), and other 100 complexes 
+are  collected  from  relevant  publications.  In  particular,  all  the 
+complexes meet the criteria: 1) the interacting partners are proteins 
+and RNAs, 2) absolute value of binding affinity is known, 3) The 
+complexes  containing  protein  chains  with  30  or  more  amino 
+acid residues and RNA chains with 2 or more nucleotides were 
+retained.  To  reduce  the  redundancy,  we  remove  the  complexes 
+with  protein  sequence  similarity  greater  than  40%  using  the 
+CD-HIT  (Li,  2015),  which  can  cluster  the  proteins  by  sequence 
+similarities  and  select  a  representative  one  for  each  cluster.  As  a 
+result,  we  obtain  103  non-redundant  protein-RNA  complexes, 
+and  build  a  data  set  of  protein-RNA  binding  affinities  (listed  in 
+Supplementary Table 1), along with experimental situations (pH 
+value and temperature). We defined dissociation Gibbs free energy 
+ΔG as the binding affinity according to the definition of protein-
+RNA binding affinity proposed by Yang et al. study (Yang et al., 
+2013). Moreover, the ΔG is calculated by the equation as below:
+
+= −
+
+∆G
+
+ln 
+RT Kd
+
+(1)
+
+Where Kd is the dissociation constant, R is the gas constant (1.987 × 
+10-3kcal mol-1K-1), and T is the temperature. It can be seen that the 
+binding affinity is a real-valued quantity.
+
+Classification of Complexes
+It  is  worth  noting  that  previous  findings  have  demonstrated 
+that  the  structure  of  RNA  molecules  greatly  influences  the 
+binding  affinity  between  proteins  and  RNAs  (Li  et  al.,  2012), 
+namely  the  binding  affinities  regarding  different  type  of  RNAs 
+depend  on  different  features  related  to  RNA  structure.  In  fact, 
+the classification of protein-RNA complexes, according to RNA 
+types,  has  been  adopted  in  the  previous  study  for  building 
+prediction  models  (Bahadur  et  al.,  2008).  Therefore,  we  divide 
+the  protein-RNA  complexes  into  six  groups  according  to  the 
+Nucleic  Acid  Database  (NDB)  (Coimbatore  Narayanan  et  al., 
+2013):  I)  complexes  with  single-stranded  RNA,  II)  complexes 
+with duplex RNA, III) complexes with tRNA, IV) complexes with 
+RNA  loop  structure,  V)  complexes  with  small  RNA  fragment, 
+VI) miscellaneous complexes.
+
+Frontiers in Genetics  |  www.frontiersin.org
+
+2
+
+August 2019  |  Volume 10  |  Article 637
+
+ 
+ 
+Deng et al.
+
+PredPRBA
+
+FIGURE 1 | The flowchart of the PredPRBA method for predicting the binding affinity of protein-RNA complexes. It involves four steps: (A) collection of complexes 
+with experimentally measured binding affinities from publications. (B) Classification of complexes according to the type of RNAs interacting with proteins. (C) Feature 
+extraction from sequence and structure from proteins and RNAs for building a predictive model. (D) Training gradient boosting regression tree models.
+
+Features Extraction
+We extract a total of 37 kinds of features to predict the binding 
+affinity  of  the  protein-RNA  complexes.  These  features  can  be 
+mainly  separated  into  four  categories,  including  features  based 
+on  protein  sequences  and  protein  structures,  features  based  on 
+RNA sequences and RNA structures.
+
+Protein Sequence-Based Features
+We  extract  the  protein  sequences  from  the  PDB  files  and  then 
+calculate  the  total  molecular  mass  of  the  protein  fraction 
+based  on  the  molecular  weight  of  each  amino  acid.  Also,  the 
+total  number  of  hydrogen  bonds  (McDonald  and  Thornton, 
+
+1994)  contained  in  the  protein-RNA  complexes  was  calculated 
+based  on  the  number  of  hydrogen  bonds  held  in  each  amino 
+acid.  Moreover,  we  calculate  the  number  of  hydrophilic  and 
+hydrophobic residues (Andersen et al., 1999) in the proteins, the 
+percentage of hydrophilic residues in the protein, the percentage 
+of  hydrophobic  residues  in  the  protein,  the  number  of  the 
+aromatic and positively charged residues and the percentage of 
+aromatic and positively charged residues (Monaco-Malbet et al., 
+2000)  in  the  proteins,  the  number  of  the  charged  residues  in 
+protein,  the  percentage  of  the  charged  residues  in  protein,  the 
+number  of  the  polar  residues  in  protein,  the  percentage  of  the 
+polar residues in protein.
+
+Frontiers in Genetics  |  www.frontiersin.org
+
+3
+
+August 2019  |  Volume 10  |  Article 637
+
+Deng et al.
+
+PredPRBA
+
+Protein Structure-Based Features
+We use the DSSP algorithm (Kabsch and Sander, 1983) to obtain 
+the secondary structure information of the interacting proteins. 
+We  obtained  the  secondary  structure  information,  including 
+the  number  of  α-helix  and  β-sheet,  the  molecular  weight  of 
+α-helix (Qian and Sejnowski, 1988; Chakrabarti and Janin, 2002) 
+and  β-sheet  (Albeck  and  Schreiber,  1999),  the  percentage  of 
+α-helix and β-sheet in proteins. Meanwhile, we sum the solvent-
+accessible  surface  area  obtained  from  the  protein  amino  acids 
+in each complex to obtain the total value of the relative solvent 
+accessible surface area (RASA) (Xia et al., 2010).
+
+RNA Sequence-Based Features
+We  use  the  RNA  sequences  in  the  protein-RNA  complexes 
+to  obtain  the  molecular  mass  of  the  RNA  molecules.  The 
+computational formula is as below.
+
+W
+
+RNA
+
+=
+
+.
+329 2
+
+∗ +
+A
+
+.
+306 2
+
+∗ +
+U
+
+.
+305 2
+
+∗ +
+C
+
+.
+345 2
+
+∗ +
+G
+
+159
+
+  (2)
+
+in which A, G, C, U represent the numbers of four types of bases 
+in the RNA sequence, respectively.
+
+RNA Structure-Based Features
+A  number  of  features  based  on  the  RNA  structure  are  derived 
+to predict protein-RNA binding affinities. We use the RNA fold 
+in ViennaRNA (Lorenz et al., 2011) to predict the frequency of 
+the  MFE  structure  and  ensemble  diversity.  Also,  the  features 
+of  cWW  (Cis  Watson-Crick/Watson-Crick)  (Leontis  and 
+Westhof, 2001) and Base-Phosphate (Stombaugh et al., 2009) are 
+predicted. We use the RNAVIEW tool (Bahadur et al., 2008) to 
+get four features, including the number of cWW and the relative 
+frequency of cWW and the number of 0BPh in Base-Phosphate 
+and the relative frequency of 0BPh.
+
+Prediction Model and Validation
+GBRT Algorithm
+Ensemble learning algorithms are a family of powerful machine-
+learning techniques that have shown considerable success many 
+applications  (Caruana  and  Niculescu-Mizil,  2005;  Tang  et  al., 
+2017; Kuang et al., 2018; Li et al., 2018; Pan et al., 2018; Wang 
+et al., 2018; Zheng et al., 2019). We chose a boosting ensemble 
+model, the gradient boosted regression trees (GBRT) algorithm, 
+to build the prediction model for protein-RNA binding affinity, 
+thanks to its ability to handle different types of data and strong 
+predictive  power.  Precisely,  GBRT  is  an  iterative  regression 
+decision  tree  algorithm  composed  of  multiple  regression  trees, 
+and the predictions of all the trees are taken into account to get 
+the final decision.
+
+Without  loss  of  generality,  the  features  and  the  real-valued 
+binding affinities can be described as an n-dimension vector. Let 
+us  denote  the  features  by  x  =  (x1,  x2,  …,  xn)  where  xi  ∈  R  and 
+the  corresponding  binding  affinity  by  y. The  goal  of  predicting 
+binding  affinity  real  value  of  the  protein-RNA  complexes  is  to 
+find a function F*(x) that maps x to y, such that over the joint 
+
+distribution  of  all  (y,  x)-values,  the  expected  value  of  some 
+specified loss function Ψ(y, F (x)) is minimized as follows:
+
+∗
+F x
+
+=
+
+( ) arg min 
+
+E
+
+y x
+,
+
+F x
+( )
+
+=
+
+arg min 
+F x
+( )
+
+E
+
+x
+
+[[
+
+E
+
+y
+
+(
+
+(
+
+Ψ
+
+)
+
+(
+
+Ψ
+
+y F x
+, ( )
+)
+( )
+y F x
+
+,
+
+x
+| ]
+
+(3)
+
+,{
+Let  y xi
+
+N
+
+}
+
+i
+
+1
+
+  be  a  set  of  training  data,  N  is  the  number  of 
+samples  in  the  training  set.  The  GBRT  algorithm  iteratively 
+constructs M different weak learners h(x, Θ1), …, h(x, ΘM) which 
+consist  of  regression  trees  of  fixed  size  from  training  set  and 
+constructs the following additive function F(x):
+
+( ) =
+F x
+
+M
+
+∑β
+β
++
+m
+
+0
+
+(
+h x
+
+)
+,Θ  
+
+m
+
+(4)
+
+=
+1
+
+m
+
+where βm and Θm are a weight and vector of parameters for the 
+m-th  weak  regression  tree  h(x,  Θm),  respectively,  and  β0  is  an 
+initial constant. Both the weight βm and the parameters Θm are 
+iteratively determined from weak learner 1 to M so that the loss 
+function  Ψ(y,  F(x))  is  minimized.  Formally,  βm  and  Θm  for  the 
+m-th regression tree are determined as follows:
+
+(
+
+β
+m
+
+,
+
+Θ
+
+m
+
+) =
+
+arg min 
+Θ
+β
+,
+
+N
+
+∑
+Ψ
+
+(
+
+=
+1
+
+i
+
+y F
+,
+i m
+
+−
+1
+
+(
+
+x
+
+i
+
+)
+
++
+
+β
+
+(
+h x
+
+Θ
+
+,
+
+i
+
+)
+
+))  
+
+(5)
+
+where  Fm-1(x)  is  the  (m-1)th  additive  function  combined  from 
+the first to the (m-1)th weak regression tree.
+
+However, it is not straightforward to solve Eq. (5). Therefore, 
+GBRT  separately  and  approximately  estimates  (βm,  Θm)  in  a 
+simple  two-step  fashion  (Friedman,  2001).  For  the  estimation 
+of  the  parameters  Θm,  we  determine  them  so  that  the  function 
+defined  by  the  regression  tree  approximates  a  gradient  with 
+respect to the current function Fm-1(x) in the sense of least-square 
+error as follows:
+
+Θ
+
+m
+
+=
+
+∑arg min 
+(
+
+− (
+h x
+
+)
+2
+)
+
+Θ
+
+,
+
+i
+
+
+y
+im
+
+Θ
+
+N
+
+=
+1
+
+i
+
+where  yim  is the gradient and is given by
+
+y
+im
+
+= −
+[
+
+)
+
+)
+
+(
+(
+Ψ
+∂
+,
+y F x
+i
+)
+∂ (
+F x
+
+i
+
+i
+
+( )=
+]
+F x
+
+( )
+x
+
+F
+m
+
+−
+1
+
+(6)
+
+(7)
+
+When the m-th regression tree using the Θm has Lm leaf nodes, 
+
+the regression tree is given by
+
+L
+m
+
+{
+h x R
+( ,
+
+}
+L
+m
+lm l
+=
+
+∑1
+
+=
+
+)
+
+=
+1
+
+l
+
+∈(
+
+y l x R
+lm
+
+lm
+
+)
+
+(8)
+
+Frontiers in Genetics  |  www.frontiersin.org
+
+4
+
+August 2019  |  Volume 10  |  Article 637
+
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+Deng et al.
+
+PredPRBA
+
+where Rlm is a disjoint region that the lth leaf node of the m-th 
+regression tree defines. l(). is a Boolean function that outputs 1 in 
+case the argument of the function is true.  ylm  is a constant for the 
+Rlm th region, defined as the mean of training data that belongs to 
+the lth leaf node of the m-th regression tree. The weight βm can be 
+straightforwardly chosen using line search:
+
+=
+
+β
+m
+
+arg min 
+β
+
+N
+
+∑
+Ψ
+
+=
+1
+
+i
+
+
+
+
+
+
+,
+y F
+i m
+
+−
+1
+
+(
+
+x
+
+i
+
+)
+
+−
+
+β
+
+Ψ(
+∂
+
+y
+
+∂
+FF
+m
+
+,
+F
+i m
+
+− (
+
+1
+
+(
+
+−
+1
+x
+
+i
+
+)
+
+)
+
+
+
+
+
+
+(9)
+
+i
+
+x
+
+)
+
+Then, a new additive function Fm(x) is updated as follows:
+
+( )
+F x
+m
+
+=
+
+F
+m
+
+−
+
+L
+m
+
+∑1
++
+x
+( )
+
+ν β 
+
+(
+y l x R
+
+m lm
+
+lm
+
+)
+
+(10)
+
+∈
+
+=
+1
+
+l
+
+where 0 < v < 1 is a shrinkage parameter, also called the learning 
+rate,  to  scale  the  step  length  the  gradient  descent  procedure. 
+Finally,  the  resulting  binding  affinity  value  y  corresponding  to 
+the features x is given by: y = FM(x).
+
+Performance Measures
+The  performance  is  evaluated  using  the  Pearson  correlation 
+coefficient  (Kader  and  Franklin,  2008)  between  the  predicted 
+binding  affinities  and  real  values.  The  Pearson  correlation 
+coefficient  r  is  defined  as  the  linear  correlation  between  two 
+random variables X and Y:
+
+=
+
+r
+
+∑
+
+n
+
+)
+
+y
+
+n
+
+(
+=
+1
+
+∑
+−(
+x
+
+i
+
+i
+
+−
+
+x
+
+x
+
+i
+
+2
+
+)
+
+x
+
+i
+
+−(
+)
+y
+∑
+
+n
+
+=
+1
+
+i
+
+=
+1
+
+i
+
+−(
+y
+
+i
+
+2
+
+)
+
+y
+
+(11)
+
+in which n is the sample size, xi, yi are the single samples indexed 
+
+with i, and  x  and  y  are the sample means, i.e.  x
+
+=
+
+y
+
+n
+
+∑1
+n
+
+=
+1
+
+i
+
+y
+
+.
+
+i
+
+=
+
+n
+
+∑1
+x
+n
+
+=
+1
+
+i
+
+ and 
+
+i
+
+In  addition,  the  average  absolute  error(MAE)  (Willmott 
+and Matsuura, 2005) is the average of the absolute values of the 
+deviations of all individual samples from the arithmetic average. 
+It  can  better  reflect  the  actual  situation  of  the  prediction  error. 
+The  coefficient  of  determination  (R2)  (Miller  et  al.,  2006)  can 
+measure whether the future sample is likely to be well predicted 
+by the model, with a score of 1 indicating the best effect.
+
+Features Selection
+We independently conduct iterative feature selection for each class 
+of protein-RNA complexes, as the binding affinity of the different 
+class  of  complexes  is  influenced  by  the  structure  of  RNAs  and 
+proteins. In particular, we build the protein-RNA binding affinity 
+prediction models iteratively using each feature and compute the 
+performance  measure  Pearson  correlation  coefficient.  Next,  we 
+sort the features in descending order according to the correlation 
+coefficient and select the top 10 features for each class complex. 
+Finally, we adopt the greedy algorithm to add one feature to the 
+optimal  feature  set  at  each  step  until  the  performance  stops  to 
+increase. The selected features are shown in the Table 1 for each 
+class of protein-RNA complexes. Overall, the numbers of features 
+included in the final optimal feature set are no more than 6 for all 
+six classes of complexes.
+
+RESULTS
+
+Significance of Protein-RNA Complex 
+Classifications
+We first conduct an experiment to check the significance of the 
+classification  of  protein-RNA  complexes  based  on  RNA  types. 
+For each class of complexes, we use the top 1 and 2 features to 
+train  GBRT  prediction  models  and  compute  the  performance 
+measures, respectively. As a contrast, we take all the complexes 
+as a whole to train the prediction model using the top 1 and top 2 
+features. The results are shown in Table 2, it can be found that the 
+prediction accuracy after classification is much better than that 
+of before classification of complexes. For the prediction models 
+built on top 1 features, the correlation coefficients are more than 0.5 
+
+TABLE 1 | Selected features to predict protein-RNA binding affinity of each class of protein-RNA complexes.
+
+Class I 
+
+Class II 
+
+Class III 
+
+Class IV 
+
+Class V
+
+Class VI 
+
+molecular weight of RNA 
+total value of the relative solvent accessible surface area 
+number of hydrophilic residues in the protein 
+number of hydrophobic residues in the protein 
+% of hydrophilic residues in the protein 
+% of hydrophobic residues in the protein 
+% of the aromatic and positively charged residues in the protein 
+number of the aromatic and positively charged residues in the protein 
+number of the charged residues in protein 
+number of the polar residues in protein 
+molecular weight of α-helix 
+molecular weight of β-sheet 
+  number of cWW 
+  relative frequency of cWW 
+  frequency of the MFE structure 
+
+Frontiers in Genetics  |  www.frontiersin.org
+
+√ 
+
+√ 
+√ 
+√ 
+
+5
+
+√ 
+
+√ 
+
+√ 
+
+√ 
+
+√ 
+
+√ 
+
+√ 
+
+√ 
+√ 
+
+√ 
+
+√ 
+
+√ 
+
+√ 
+
+√ 
+√ 
+
+√ 
+
+√ 
+
+√ 
+√ 
+
+√ 
+
+√ 
+
+August 2019  |  Volume 10  |  Article 637
+
+ 
+ 
+ 
+ 
+ 
+ 
+Deng et al.
+
+PredPRBA
+
+TABLE 2 | Performance of models built on the best one and two features for 
+six classes of protein-RNA complexes.
+
+Number of 
+complexes 
+
+Maximum correlation coefficient(r) 
+
+Single property 
+
+Two properties
+
+Class I 
+Class II 
+Class III 
+Class IV 
+Class V 
+Class VI 
+All 
+
+21 
+34 
+8 
+9 
+11 
+20 
+103 
+
+0.565 
+0.452 
+0.567 
+0.616 
+0.422 
+0.511 
+0.178 
+
+0.725 
+0.546 
+0.669 
+0.663 
+0.521 
+0.615 
+0.332 
+
+in half of the six classes of complexes, whereas the whole set of 
+complexes get only 0.178 correlation coefficient. In fact, the best 
+correlation coefficient before the classification we can obtain is 
+less only 0.48 using optimal feature set (not shown in the table). 
+We think the reason lies in that different class of complexes have 
+very  weak  relevance,  which  leads  to  the  difficulty  of  modeling. 
+For example, the number of hydrophobic residues in the protein 
+has a positive impact on the complex that binds duplex RNA but 
+causes  a  decrease  in  the  correlation  coefficient  of  the  complex 
+that  binds  the  single-stranded  RNA.  Therefore,  we  highlight 
+the  significance  of  protein-RNA  complex  classifications  before 
+building practical prediction models.
+
+Prediction of Binding Affinity
+For  each  class  of  protein-RNA  complexes,  we  train  the  GBRT 
+model using the selected features to predict binding affinities. The 
+
+correlation  coefficients,  together  with  MAE  and  R2  measures, 
+are shown in Table 3. We notice that the correlation coefficients 
+are more than 0.73 for all complexes classes, indicating that the 
+predicted  binding  affinities  are  strongly  related  to  real  values. 
+Also, we show the scatter plot in the coordinate of experimental 
+vs predicted ΔG in Figure 2, from which we can find that most 
+points are located close to the diagonal line.
+
+Next,  we  further  evaluate  the  performance  of  the  method 
+for predicting the binding affinity in different classes and reveal 
+the  features  that  dominate  the  prediction  of  binding  affinity  of 
+protein-RNA  complexes.  The  predicted  and  actual  values  of 
+binding affinities for each complex in six classes of complexes are 
+shown in Figure 3, respectively.
+
+Complexes With Single-Stranded RNA
+In  this  class  of  complex,  proteins  interact  with  single-stranded 
+RNA  molecules  that  are  very  common  in  vivo.  There  are  21 
+protein-RNA complexes in this class, and the binding affinity has 
+the variation of 10 kcal mol-1, with the lowest value being 5.86 kcal 
+
+TABLE 3 | Performance measures of Pred PRBA on leave-one-outcrossvalidations.
+
+Correlation 
+coefficient(r)
+
+Mean absolute 
+error(MAE) 
+
+Coefficient of 
+determination(R2) 
+
+Class I 
+Class II 
+Class III 
+Class IV 
+Class V 
+Class VI 
+Average value 
+
+0.818 
+0.731 
+0.894 
+0.803 
+0.768 
+0.762 
+0.796 
+
+1.215 
+1.145 
+1.270 
+0.749 
+1.425 
+0.879 
+1.114 
+
+0.623 
+0.518 
+0.288 
+0.489 
+0.255 
+0.531 
+0.451 
+
+FIGURE 2 | Scatterplot in the coordinate of experimental vs predicted binding affinities of six classes of protein-RNA complexes.
+
+Frontiers in Genetics  |  www.frontiersin.org
+
+6
+
+August 2019  |  Volume 10  |  Article 637
+
+Deng et al.
+
+PredPRBA
+
+FIGURE 3 | The predicted and actual binding affinities, represented by ΔG, of each protein-RNA complex in six classes of complexes.
+
+mol-1 and the highest value of 15.2 kcal mol-1. Our model built on 
+four types of features has achieved the correlation coefficient of 
+0.818 by leave-one-out cross-validations. As shown in Table 1, we 
+can see that the features based on RNA sequence and structure, 
+especially the molecular weight of RNA and the frequency of the 
+MFE structure, play the dominant role in predicting the binding 
+affinity of this class of complexes. In addition, the number and 
+the  relative  frequency  of  cWW  are  also  significant  factors  for 
+predicting  the  binding  affinity  of  complexes  associated  with 
+single-stranded  RNA.  These  RNA-related  features  indicate  that 
+RNA molecules play a major role in interacting with proteins in 
+this class of complexes.
+
+Complexes With Duplex RNA
+The interacting partners in this class of protein-RNA complexes 
+are  protein  and  double-stranded  RNA.  The  binding  affinities 
+follow the range of 6–14 kcal mol-1. Three selected features are 
+used  to  build  the  prediction  model  that  obtain  the  correlation 
+coefficient 0.731. The physicochemical properties of the protein 
+fraction  play  most  important  role  in  the  prediction  of  the 
+binding  affinity  of  this  class  of  complexes.  In  particular,  the 
+number of hydrophobic residues in the protein and the number 
+of the polar residues in proteins are also features of importance, 
+which  demonstrate  that  the  physicochemical  properties  of  the 
+interacting  proteins  have  a  major  impact  on  the  interaction 
+between proteins and double-stranded RNA.
+
+Complexes Wth tRNA
+This  class  of  complexes  is  composed  of  proteins  and  tRNA 
+molecules,  and  four  features  enable  our  model  to  achieve  a 
+correlation  coefficient  of  0.872.  From  Table  1,  we  find  that  the 
+
+four  selected  types  of  features  are  all  related  to  proteins.  The 
+physicochemical properties of the proteins are critical to predicting 
+the  binding  affinities,  including  the  number  of  hydrophobic 
+residues, the percentage of hydrophobic residues and the number 
+of  the  charged  residues  in  the  interacting  proteins.  Among  the 
+structural features of proteins, the molecular weight of the α-helix 
+also  plays  an  important  role  in  predicting  the  binding  affinity. 
+These indicate that the interacting proteins mainly determine the 
+binding affinity of the complexes with tRNA.
+
+Complexes With RNA Loop Structure
+RNA loop structure includes many types, such as hairpin loops, 
+internal loops, etc. (Bahadur et al., 2008). Our prediction model, 
+based on five features, can obtain a high correlation coefficient 
+of  0.803.  Among  37  features,  the  protein-related  features  play 
+a  major  role  in  predicting  the  binding  affinity  of  complexes 
+with  loop-structure  RNAs.  The  physicochemical  properties  of 
+proteins  still  play  an  important  role,  including  the  percentage 
+of  hydrophobic  residues,  the  percentage  of  the  aromatic  and 
+positively charged residues and the number of the polar residues 
+in the protein, are the top three dominant features. Meanwhile, 
+the secondary structural features of proteins and RNAs, including 
+the total value of the relative solvent accessible surface area and 
+the  relative  frequency  of  cWW,  are  also  two  essential  factors 
+in  predicting  the  binding  affinity  of  this  type  of  complex.  The 
+structural features of RNA also play a key role in the prediction 
+of the binding affinity of the complex.
+
+Complexes With Small RNA Fragment
+One interacting partner of this class of protein-RNA complexes is 
+the small RNA fragment. There are 11 complexes in our dataset, 
+
+Frontiers in Genetics  |  www.frontiersin.org
+
+7
+
+August 2019  |  Volume 10  |  Article 637
+
+Deng et al.
+
+PredPRBA
+
+and the average binding affinity is 9.78 kcal mol-1. As shown in 
+Table 1, we see that all selected features for this class of complexes 
+are extracted from proteins. Among the protein sequence-based 
+features, the physicochemical properties play the most important 
+role, including the number of hydrophilic residues, the percentage 
+of hydrophobic residues and the number of the charged residues 
+in the protein. Among the protein structure-based features, the 
+total value of the relative solvent accessible surface area and the 
+molecular  weight  of  β-sheet  have  an  essential  function  in  the 
+interaction between proteins and small RNAs.
+
+Miscellaneous Complexes
+The complexes that do not fall into the above five categories are 
+assigned  to  miscellaneous.  The  reason  is  that  the  structure  of 
+RNA in this class of complexes is uncertain and software available 
+cannot  determine  their  specific  structures,  we  thereby  assumed 
+that  the  features  influencing  the  binding  affinity  of  this  class  of 
+complexes might be different from other classes. This class consists 
+of 20 complexes, and the binding affinities range from 6 to 15 kcal 
+mol-1. The set of four features are included in our model to predict 
+the  binding  affinity,  and  the  correlation  coefficient  is  0.76  on 
+leave-one-out cross-validations. The molecular weight of α-helix 
+and the number of the aromatic and positively charged residues 
+in the protein are identified as important factors influencing the 
+binding  affinity.  Moreover,  among  the  protein  sequence-based 
+features, the percentage of hydrophilic and hydrophobic residues 
+in the protein also play a vital role.
+
+Utilization of Both Protein-Based 
+and RNA-Based Features Improve 
+Performance
+To verify that the utilization of both protein-derived features and 
+RNA-derived features improve the performance of our prediction 
+models, we build other two GBRT prediction models, referred to 
+as protein-based and RNA-based prediction models, using only 
+protein-derived  features  or  RNA-derived  features  alone.  Next, 
+we  compare  their  performance  to  that  of  PredPRBA  that  takes 
+advantage  of  both  protein-derived  features  and  RNA-derived 
+features.  Table  4  shows  the  performance  of  three  prediction 
+models  on  six  classes  of  complexes.  We  find  that  the  models 
+using only features derived from proteins or RNAs achieve fairly 
+good performance for some classes of protein-RNA complexes, 
+while utilization of the features derived from both proteins and 
+RNAs yields to the best performance.
+
+TABLE 4 | Performance comparison of PredPRBA to protein-based and RNA-
+based prediction models.
+
+Protein-based 
+model
+
+RNA-based 
+model
+
+PredPRBA 
+
+Class I
+Class II
+Class III
+Class IV
+Class V
+Class VI
+Average
+
+0.562
+0.652
+0.894
+0.642
+0.768
+0.762
+0.71
+
+0.818
+0.436
+0.634
+0.621
+0.547
+0.635
+0.62
+
+0.818 
+0.731 
+0.894 
+0.803 
+0.768 
+0.762 
+0.80 
+
+the  structure  feature-based  GBRT  prediction  models  for  each 
+class of protein-RNA complexes, respectively. Table 5 shows the 
+performance measures of PredPRBA, the sequence feature-based 
+models, and structure feature-based models. It can be seen that 
+sequence feature-based and structure feature-based models also 
+achieve fairly good performance on all six classes of protein-RNA 
+complexes,  while  PredPRBA  performs  even  better  by  virtue  of 
+the inclusion of both structural features and sequence features.
+
+Performance Comparison With Typical 
+Regression Methods
+We evaluate PredPRBA by conducting performance comparison 
+with several other typical regression methods, such as Linear 
+Regression (LR) (Jammalamadaka, 2003), K-nearest Neighbor 
+Regression  (KNNR)  (Kramer,  2011;  Kuang  et  al.,  2019), 
+SVM Regression (SVR) (Cherkassky and Ma, 2004), Decision 
+Tree  Regression  (DTR)  (Xu  et  al.,  2005),  Random  Forest 
+Regression  (RFR)  (Biau  and  Devroye,  2010)  and  Extremely 
+Randomized  Regression  Trees  (ERRT)  (Geurts  and  Louppe, 
+2011).  As  shown  in  Table  6,  we  find  that  PredPRBA  performs 
+significantly better than other regression methods for all classes 
+of complexes. Furthermore, Figure 4 shows the mean values of 
+the  performance  measures,  including  correlation  coefficients, 
+MAE  and  R2  values,  for  different  regression  methods  over  six 
+classes  of  complexes.  For  instance,  the  average  correlation 
+coefficient  of  PredPRBA  achieves  0.80,  which  is  much  greater 
+than  other  methods.  Accordingly,  we  can  see  that  by  the 
+PredPRBA model has the least mean MAE value, as well as the 
+largest  mean  R2  value.  The  experimental  results  show  that  the 
+GBRT  algorithm  empowers  better  performance  to  our  method 
+than other regression methods.
+
+Performance Comparison to Sequence 
+Feature-Based and Structure Feature-
+Based Models
+Inspired by the study of protein-RNA interactions by Liu et al. 
+(Liu and Miao, 2016), we compare the performance of PredPRBA 
+to  the  models  built  on  sequence  feature-based  or  structure 
+feature-based alone. In particular, we use only 20 sequence-based 
+features extracted from protein and RNA sequences to train the 
+sequence  feature-based  GBRT  prediction  model,  and  use  only 
+17  structure-based  features  from  proteins  and  RNAs  to  build 
+
+TABLE 5 | Performance comparison of PredPRBA to sequence feature-based 
+and structur efeature-based models.
+
+Sequence-based 
+model
+
+Structure-based 
+model
+
+PredPRBA 
+
+Class I
+Class II
+Class III
+Class IV
+Class V
+Class VI
+Average
+
+0.661
+0.618
+0.883
+0.696
+0.661
+0.736
+0.71
+
+0.711
+0.635
+0.765
+0.735
+0.697
+0.665
+0.70
+
+0.818 
+0.731 
+0.894 
+0.803 
+0.768 
+0.762 
+0.80 
+
+Frontiers in Genetics  |  www.frontiersin.org
+
+8
+
+August 2019  |  Volume 10  |  Article 637
+
+Deng et al.
+
+TABLE 6 | Comparison of correlation coefficients between PredPRBA and other regression algorithms.
+
+Class I
+Class II
+Class III
+Class IV
+Class V
+Class VI
+Average
+
+SVR
+
+0.541
+0.356
+0.708
+0.389
+0.366
+0.157
+0.42
+
+DTR
+
+0.356
+0.621
+0.449
+0.669
+0.395
+0.377
+0.52
+
+LR
+
+0.604
+0.456
+0.634
+0.696
+0.432
+0.374
+0.53
+
+KNNR
+
+0.411
+0.476
+0.628
+0.602
+0.492
+0.636
+0.54
+
+ERRT
+
+0.760
+0.685
+0.458
+0.588
+0.215
+0.519
+0.54
+
+RFR
+
+0.641
+0.695
+0.535
+0.724
+0.343
+0.400
+0.56
+
+PredPRBA
+
+PredPRBA 
+
+0.818 
+0.731 
+0.894 
+0.803 
+0.768 
+0.762 
+0.80 
+
+FIGURE 4 | Comparison of mean correlation coefficients over six classes of protein-RNA complexes between PredPRBA and typical regression methods.
+
+Performance Comparison With Existing 
+Approach
+The  SPOT-Seq-RNA  (Yang  et  al.,  2014)  is  another  method  for 
+predicting binding affinity. It is worth noting that there are quite a 
+few existing methods developed to predict protein-protein binding 
+affinity, but these methods cannot be applicable for the prediction 
+of  protein-RNA  binding  affinity,  as  they  do  not  take  the  RNA-
+related  features  into  account.  Therefore,  we  include  only  SPOT-
+Seq-RNA  for  performance  comparison  and  run  this  method  to 
+predict the binding affinity of the complexes in our dataset. Table 7 
+shows a comparison of the correlation coefficients of PredPRBA 
+and  SPOT-Seq-RNA,  from  which  we  can  see  that  our  approach 
+greatly outperforms SPOT-Seq-RNA. In fact, the performance of 
+SPOT-Seq-RNA is not steady over the six classes of protein-RNA 
+complexes, i.e., it obtains fairly good performance on class I and V 
+complexes, but performs poor on other classes of complexes.
+
+TABLE 7 | Comparison of correlation coefficients between SPOT-Seq-RNA 
+method and Pred PRBA.
+
+Number of 
+complexes 
+
+Correlation coefficient(r)
+
+SPOT-Seq-RNA 
+
+PredPRBA 
+
+Class I 
+Class II 
+Class III 
+Class IV 
+Class V 
+Class VI 
+Average 
+
+21 
+34 
+8 
+9 
+11 
+20 
+17 
+
+0.442 
+-0.044 
+-0.038 
+0.172 
+0.756 
+0.386 
+0.276 
+
+0.818 
+0.731 
+0.894 
+0.803 
+0.768 
+0.762 
+0.796 
+
+Frontiers in Genetics  |  www.frontiersin.org
+
+9
+
+August 2019  |  Volume 10  |  Article 637
+
+Deng et al.
+
+PredPRBA
+
+CONCLUSION
+
+AUTHOR CONTRIBUTIONS
+
+In  this  paper,  we  propose  a  method  for  predicting  the  binding 
+affinities of protein-RNA complexes using the sequence-based and 
+structure-based features. As far as our knowledge, the data set of 
+binding  affinities  of  103  protein-RNA  complexes  we  built  is  the 
+largest dataset to date. For each class of protein-RNA complexes, we 
+have conducted systematic analysis on the importance of features 
+in  predicting  the  binding  affinity  and  found  that  the  structural 
+features play a vital role in governing protein-RNA binding affinity. 
+We  also  compared  our  method  with  several  typical  regression 
+methods and the existing binding affinity predictive method, and 
+the performance comparison has verified that our method achieved 
+the best performance. In addition, we have also developed a web 
+server for predicting the binding affinity of protein-RNA complexes, 
+which is free and open to the academic community.
+
+LD, WY, and HL designed the study and conducted experiments. 
+LD and WY performed statistical analyses. LD and HL drafted 
+the  manuscript.  WY  prepared  the  experimental  materials  and 
+benchmarks.  All  authors  have  read  and  approved  the  final 
+manuscript.
+
+FUNDING
+
+This work was supported by the National Natural Science Foundation 
+of China under grant no. 61672541 and no. 61672113, and Natural 
+Science Foundation of Hunan Province under grant no. 2017JJ3412.
+
+DATA AVAILABILITY
+
+The datasets for this study can be found in the http://PredPRBA.
+denglab.org/.
+
+SUPPLEMENTARY MATERIAL
+
+The Supplementary Material for this article can be found online at: 
+https://www.frontiersin.org/articles/10.3389/fgene.2019.00637/
+full#supplementary-material
+
+REFERENCES
+
+Albeck, S., and Schreiber, G. (1999). Biophysical characterization of the interaction 
+of the β-lactamase tem-1 with its protein inhibitor blip. Biochemistry 38, 11–21. 
+doi: 10.1021/bi981772z
+
+Andersen, P. S., Lavoie, P. M., Sékaly, R.-P., Churchill, H., Kranz, D. M., Schlievert, 
+P.  M.,  et  al.  (1999).  Role  of  the  t  cell  receptor  α  chain  in  stabilizing  tcr-
+superantigen-mhc  class  ii  complexes.  Immunity  10,  473–483.  doi:  10.1016/
+S1074-7613(00)80047-3
+
+Bahadur,  R.  P.,  Zacharias,  M.,  and  Janin,  J.  (2008).  Dissecting  protein–rna 
+recognition sites. Nucleic Acids Res. 36, 2705–2716. doi: 10.1093/nar/gkn102
+Barik,  A.,  and  Bahadur,  R.  P.  (2012).  A  protein–rna  docking  benchmark  (i): 
+nonredundant cases. Nucleic Acids Res. 80, 1866–1871. doi: 10.1002/prot.24083
+Barik, A., and Bahadur, R. P. (2014). Hydration of protein–rna recognition sites. 
+
+Nucleic Acids Res. 42, 10148–10160. doi: 10.1093/nar/gku679
+
+Barik,  A.,  Nithin,  C.,  Karampudi,  N.  B.  R.,  Mukherjee,  S.,  and  Bahadur,  R.  P. 
+(2015).  Probing  binding  hot  spots  at  protein–rna  recognition  sites.  Nucleic 
+Acids Res. 44, e9–e9. doi: 10.1093/nar/gkv876
+
+Berman, H. M., Westbrook, J., Feng, Z., Gilliland, G., Bhat, T. N., Weissig, H., et 
+al. (2000). The protein data bank. Nucleic Acids Res. 28, 235–242. doi: 10.1093/
+nar/28.1.235
+
+Biau,  G.,  and  Devroye,  L.  (2010).  On  the  layered  nearest  neighbour  estimate, 
+the  bagged  nearest  neighbour  estimate  and  the  random  forest  method  in 
+regression and classification. J. Multivar. Anal. 101, 2499–2518. doi: 10.1016/j.
+jmva.2010.06.019
+
+Caruana, R., and Niculescu-Mizil, A. (2005). An empirical comparison of supervised 
+learning  algorithms  using  different  performance  metrics.  ICML2006,  161–168. 
+doi: 10.1145/1143844.1143865
+
+Chakrabarti, P., and Janin, J. (2002). Dissecting protein–protein recognition sites. 
+
+Nucleic Acids Res. 47, 334–343. doi: 10.1002/prot.10085
+
+Cherkassky,  V.,  and  Ma,  Y.  (2004).  Practical  selection  of  svm  parameters  and 
+noise estimation for svm regression. Neural Netw. 17, 113–126. doi: 10.1016/
+S0893-6080(03)00169-2
+
+Coimbatore  Narayanan,  B.,  Westbrook,  J.,  Ghosh,  S.,  Petrov,  A.  I.,  Sweeney, 
+B.,  Zirbel,  C.  L.,  et  al.  (2013).  The  nucleic  acid  database:  new  features  and 
+capabilities. Nucleic Acids Res. 42, D114–D122. doi: 10.1093/nar/gkt980
+
+Fernandez, M., Kumagai, Y., Standley, D. M., Sarai, A., Mizuguchi, K., and Ahmad, 
+S.  (2011).  Prediction  of  dinucleotide-specific  rna-binding  sites  in  proteins. 
+BMC Bioinformatics 12, S5. doi: 10.1186/1471-2105-12-S13-S5
+
+Friedman,  J.  H.  (2001).  Greedy  function  approximation:  a  gradient  boosting 
+
+machine. Ann Stat. 29, 1189–1232. doi: 10.1214/aos/1013203451.
+
+Geurts, P., and Louppe, G. (2011). Learning to rank with extremely randomized 
+
+trees 14, 49–61. http://proceedings.mlr.press/v14/geurts11a.html
+
+Glisovic, T., Bachorik, J. L., Yong, J., and Dreyfuss, G. (2008). Rna-binding proteins 
+and  post-transcriptional  gene  regulation.  FEBS  Lett.  582,  1977–1986.  doi: 
+10.1016/j.febslet.2008.03.004
+
+Guilhot-Gaudeffroy, A., Froidevaux, C., Azé, J., and Bernauer, J. (2014). Protein-
+rna  complexes  and  efficient  automatic  docking:  expanding  rosettadock 
+possibilities. PloS one 9, e108928. doi: 10.1371/journal.pone.0108928
+
+Guo,  D.,  Liu,  S.,  Huang,  Y.,  and  Xiao,  Y.  (2013).  Preorientation  of  protein 
+and  rna  just  before  contacting.  J.  Biomol.  Struct.  Dyn.  31,  716–728.  doi: 
+10.1080/07391102.2012.708604
+
+Hafner, M., Landthaler, M., Burger, L., Khorshid, M., Hausser, J., Berninger, P., et al. 
+(2010). Transcriptome-wide identification of rna-binding protein and microrna 
+target sites by par-clip. Cell 141, 129–141. doi: 10.1016/j.cell.2010.03.009
+
+Huang, S.-Y., and Zou, X. (2014). A knowledge-based scoring function for protein-
+rna interactions derived from a statistical mechanics-based iterative method. 
+Nucleic Acids Res. 42, e55–e55. doi: 10.1093/nar/gku077
+
+Iwakiri, J., Hamada, M., Asai, K., and Kameda, T. (2016). Improved accuracy in 
+rna–protein  rigid  body  docking  by  incorporating  force  field  for  molecular 
+dynamics simulation into the scoring function. J. Chem. Theory Comput. 12, 
+4688–4697. doi: 10.1021/acs.jctc.6b00254
+
+Jammalamadaka, S. R. (2003). Introduction to linear regression analysis. Dataset. 
+
+57, 67–67. doi: 10.1198/tas.2003.s211
+
+Kabsch,  W.,  and  Sander,  C.  (1983).  Dictionary  of  protein  secondary  structure: 
+pattern recognition of hydrogen-bonded and geometrical features. Biopolymers 
+22, 2577–2637. doi: 10.1002/bip.360221211
+
+Kader,  G.  D.,  and  Franklin,  C.  A.  (2008). The  evolution  of  pearson’s  correlation 
+coefficient.  Mathematics  Teacher  102,  292–299.  https://www.sci-hub.
+shop/10.2307/20876349
+
+Keene, J. D. (2007). Rna regulons: coordination of post-transcriptional events. Nat. 
+
+Rev. Genet. 8, 533. doi: 10.1038/nrg2111
+
+Dror, I., Shazman, S., Mukherjee, S., Zhang, Y., Glaser, F., and Mandel-Gutfreund, 
+Y. (2012). Predicting nucleic acid binding interfaces from structural models of 
+proteins. Nucleic Acids Res. 80, 482–489. doi: 10.1002/prot.23214
+
+Kim, O. T., Yura, K., and Go, N. (2006). Amino acid residue doublet propensity in 
+the protein–rna interface and its application to rna interface prediction. Nucleic 
+Acids Res. 34, 6450–6460. doi: 10.1093/nar/gkl819
+
+Frontiers in Genetics  |  www.frontiersin.org
+
+10
+
+August 2019  |  Volume 10  |  Article 637
+
+Deng et al.
+
+PredPRBA
+
+Kramer, O. (2011). Dimensionality reduction by unsupervised k-nearest neighbor 
+regression. In 2011 10th International Conference on Machine Learning and 
+Applications  and  Workshops  (IEEE  Computer  Society),  1,  275–278.  doi: 
+10.1109/ICMLA. 2011.55
+
+Kuang,  L.,  Yan,  H.,  Zhu,  Y.,  Tu,  S.,  and  Fan,  X.  (2019).  Predicting  duration 
+of 
+traffic  accidents  based  on  cost-sensitive  bayesian  network  and 
+weighted  k-nearest  neighbor.  J.  Intell  Transport  S.  23,  161–174.  doi: 
+10.1080/15472450.2018.1536978 
+
+Kuang, L., Yu, L., Huang, L., Wang, Y., Ma, P., Li, C., et al. (2018). A personalized 
+qos prediction approach for cps service recommendation based on reputation 
+and location-aware collaborative filtering. Sensors 18, 1556. doi: 10.3390/s180 
+51556
+
+Leontis, N. B., and Westhof, E. (2001). Geometric nomenclature and classification 
+
+of rna base pairs. RNA 7, 499–512. doi: 10.1017/S1355838201002515
+
+Li, C. H., Cao, L. B., Su, J. G., Yang, Y. X., and Wang, C. X. (2012). A new residue-
+nucleotide  propensity  potential  with  structural  information  considered  for 
+discriminating protein-rna docking decoys. Nucleic Acids Res. 80, 14–24. doi: 
+10.1002/prot.23117
+
+Li,  C.,  Zheng,  X.,  Yang,  Z.,  and  Kuang,  L.  (2018).  Predicting  short-term 
+electricity demand by combining the advantages of arma and xgboost in fog 
+computing  environment.  Wirel  Commun.  Mob.  Comput.  2018,  5018053.  doi: 
+10.1155/2018/5018053
+
+Li,  W.  (2015).  “Fast  program  for  clustering  and  comparing  large  sets  of  protein 
+or  nucleotide  sequences.”  in  Encyclopedia  of  Metagenomics:  Genes,  Genomes 
+and  Metagenomes:  Basics,  Methods,  Databases  and  Tools,  p.  173–177.  doi: 
+10.1007/978-1-4899-7478-5_221
+
+Stombaugh, J., Zirbel, C. L., Westhof, E., and Leontis, N. B. (2009). Frequency and 
+isostericity of rna base pairs. Nucleic Acids Res. 37, 2294–2312. doi: 10.1093/
+nar/gkp011
+
+Tang, Y., Liu, D., Wang, Z., Wen, T., and Deng, L. (2017). A boosting approach for 
+prediction of protein-rna binding residues. BMC Bioinformatics 18, 465. doi: 
+10.1186/s12859-017-1879-2
+
+Temel,  G.  O.,  Ankarali,  H.,  Taşdelen,  B.,  Erdoğan,  S.,  and  Özge,  A.  (2014).  A 
+comparison  of  boosting  tree  and  gradient  treeboost  methods  for  carpal 
+tunnel syndrome. Turkiye Klinikleri J. Biostat. 6, 67-73. http://web.a.ebscohost.
+com/ehost/pdfviewer/pdfviewer?vid=1&sid=9ca0bdcb-94e5-456e-9bd3-
+a5c65fee32f4%40sessionmgr4007 
+
+Tuszynska, I., and Bujnicki, J. M. (2011). Dars-rnp and quasi-rnp: new statistical 
+potentials  for  protein-rna  docking.  BMC  Bioinformatics  12,  348.  doi: 
+10.1186/1471-2105-12-348
+
+Wang,  H.,  Liu,  C.,  and  Deng,  L.  (2018).  Enhanced  prediction  of  hot  spots  at 
+protein-protein interfaces using extreme gradient boosting. Sci Rep 8, 14285. 
+doi: 10.1038/s41598-018-32511-1
+
+Willmott, C. J., and Matsuura, K. (2005). Advantages of the mean absolute error 
+(mae)  over  the  root  mean  square  error  (rmse)  in  assessing  average  model 
+performance. CLIM. RES. 30, 79–82. doi: 10.3354/cr030079
+
+Xia, J.-F., Zhao, X.-M., Song, J., and Huang, D.-S. (2010). Apis: accurate prediction 
+of hot spots in protein interfaces by combining protrusion index with solvent 
+accessibility. BMC Bioinformatics 11, 174. doi: 10.1186/1471-2105-11-174
+Xu, M., Watanachaturaporn, P., Varshney, P. K., and Arora, M. K. (2005). Decision 
+tree  regression  for  soft  classification  of  remote  sensing  data.  Remote  Sens 
+Environ 97, 322–336. doi: 10.1016/j.rse.2005.05.008
+
+Liu,  Z.-P.,  and  Miao,  H.  (2016).  Prediction  of  protein-rna  interactions  using 
+sequence and structure descriptors. Neurocomputing 206, 28–34. doi: 10.1016/j.
+neucom.2015.11.105
+
+Yan, Z., and Wang, J. (2013). Optimizing scoring function of protein-nucleic acid 
+interactions with both affinity and specificity. Plos one 8, e74443. doi: 10.1371/
+journal.pone.0074443
+
+Lorenz, R., Bernhart, S. H., Zu Siederdissen, C. H., Tafer, H., Flamm, C., Stadler, 
+P.  F.,  et  al.  (2011).  Viennarna  package  2.0.  Algorithms  Mol.  Biol.  6,  26.  doi: 
+10.1186/1748-7188-6-26
+
+McDonald,  I.  K.,  and  Thornton,  J.  M.  (1994).  Satisfying  hydrogen  bonding 
+potential in proteins. J. Mol. Biol. 238, 777–793. doi: 10.1006/jmbi.1994.1334
+Miao, Z., and Westhof, E. (2015). Prediction of nucleic acid binding probability 
+in proteins: a neighboring residue network based score. Nucleic Acids Res. 43, 
+5340–5351. doi: 10.1093/nar/gkv446
+
+Miller, F. P., Vandome, A. F., and Mcbrewster, J. (2006). Coefficient of determination. 
+
+Alphascript Publishing 31, 63–64. 
+
+Monaco-Malbet,  S.,  Berthet-Colominas,  C.,  Novelli,  A.,  Battaï,  N.,  Piga,  N., 
+Cheynet, V., et al. (2000). Mutual conformational adaptations in antigen and 
+antibody  upon  complex  formation  between  an  fab  and  hiv-1  capsid  protein 
+p24. Structure 8, 1069–1077. doi: 10.1016/S0969-2126(00)00507-4
+
+Pan, Y., Wang, Z., Zhan, W., and Deng, L. (2018). Computational identification 
+of  binding  energy  hot  spots  in  protein–rna  complexes  using  an  ensemble 
+approach.  Bioinformatics  34,  1473–1480.  doi:  10.1093/bioinformatics/
+btx822
+
+Qian,  N.,  and  Sejnowski,  T.  J.  (1988).  Predicting  the  secondary  structure  of 
+globular proteins using neural network models. J. Mol. Biol. 202, 865–884. doi: 
+10.1016/0022-2836(88)90564-5
+
+Setny, P., and Zacharias, M. (2011). A coarse-grained force field for protein–rna 
+
+docking. Nucleic Acids Res. 39, 9118–9129. doi: 10.1093/nar/gkr636
+
+Yang, X., Li, H., Huang, Y., and Liu, S. (2013). The dataset for protein–rna binding 
+
+affinity. Protein Sci. 22, 1808–1811. doi: 10.1002/pro.2383
+
+Yang, Y., Zhao, H.,Wang, J., and Zhou, Y. (2014). Spot-seq-rna: Predicting protein–
+rna  complex  structure  and  rna-binding  function  by  fold  recognition  and 
+binding affinity prediction. Methods Mol. Biol. 1137, 119–130. doi: 10.1007/978- 
+1-4939-0366-5_9
+
+Zhao, H., Yang, Y., and Zhou, Y. (2010). Structure-based prediction of rna-binding 
+domains and rna-binding sites and application to structural genomics targets. 
+Nucleic Acids Res. 39, 3017–3025. doi: 10.1093/nar/gkq1266
+
+Zheng, N., Wang, K., Zhan, W., and Deng, L. (2019). Targeting virus-host protein 
+interactions: feature extraction and machine learning approaches. Curr. Drug 
+Metab. 20, 177–184. doi: 10.2174/1389200219666180829121038
+
+Conflict  of  Interest  Statement:  The  authors  declare  that  the  research  was 
+conducted in the absence of any commercial or financial relationships that could 
+be construed as a potential conflict of interest.
+
+Copyright  ©  2019  Deng,  Yang  and  Liu.  This  is  an  open-access  article  distributed 
+under  the  terms  of  the  Creative  Commons  Attribution  License  (CC  BY).  The  use, 
+distribution  or  reproduction  in  other  forums  is  permitted,  provided  the  original 
+author(s) and the copyright owner(s) are credited and that the original publication 
+in  this  journal  is  cited,  in  accordance  with  accepted  academic  practice.  No  use, 
+distribution or reproduction is permitted which does not comply with these terms.
+
+Frontiers in Genetics  |  www.frontiersin.org
+
+11
+
+August 2019  |  Volume 10  |  Article 637
+
+

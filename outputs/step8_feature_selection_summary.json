@@ -1,0 +1,65 @@
+{
+  "target": "delta_g_kcal_mol",
+  "n_groups_completed": 6,
+  "selection_seeds": [
+    11,
+    42,
+    99
+  ],
+  "max_selected_features": 6,
+  "final_selected": {
+    "class_III_tRNA": {
+      "selected_features": [
+        "sheet_pct"
+      ],
+      "final_pearson_r": 0.5741997681771168,
+      "n_selected_features": 1
+    },
+    "class_II_duplex": {
+      "selected_features": [
+        "polar_count",
+        "protein_hbond_capacity",
+        "rna_c_count"
+      ],
+      "final_pearson_r": 0.5380927679926016,
+      "n_selected_features": 3
+    },
+    "class_IV_loop": {
+      "selected_features": [
+        "aromatic_positive_count"
+      ],
+      "final_pearson_r": 0.708415337909898,
+      "n_selected_features": 1
+    },
+    "class_I_single_stranded": {
+      "selected_features": [
+        "polar_pct",
+        "rna_c_count"
+      ],
+      "final_pearson_r": 0.8037690439956323,
+      "n_selected_features": 2
+    },
+    "class_VI_misc": {
+      "selected_features": [
+        "rna_residue_count",
+        "aromatic_positive_count"
+      ],
+      "final_pearson_r": 0.5049826678717751,
+      "n_selected_features": 2
+    },
+    "class_V_small_fragment": {
+      "selected_features": [
+        "rna_residue_count",
+        "atom_count",
+        "rna_u_count",
+        "sheet_pct"
+      ],
+      "final_pearson_r": 0.7963443225863162,
+      "n_selected_features": 4
+    }
+  },
+  "outputs": {
+    "single_feature_ranking": "C:\\Users\\Naveen\\Desktop\\MTP2\\outputs\\step8_single_feature_ranking.csv",
+    "greedy_progress": "C:\\Users\\Naveen\\Desktop\\MTP2\\outputs\\step8_greedy_selection_progress.csv"
+  }
+}

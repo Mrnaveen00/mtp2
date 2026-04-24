@@ -1,0 +1,47 @@
+{
+  "target": "delta_g_kcal_mol",
+  "n_groups_evaluated": 6,
+  "grid_size": 72,
+  "comparison_vs_step10": [
+    {
+      "group": "class_III_tRNA",
+      "pearson_step10": 0.5721911670383145,
+      "pearson_step11": 0.5721911670383145,
+      "delta": 0.0
+    },
+    {
+      "group": "class_II_duplex",
+      "pearson_step10": 0.5053374961406328,
+      "pearson_step11": 0.4215201618169793,
+      "delta": -0.08381733432365351
+    },
+    {
+      "group": "class_IV_loop",
+      "pearson_step10": 0.5119305396097066,
+      "pearson_step11": 0.5280636885727127,
+      "delta": 0.016133148963006105
+    },
+    {
+      "group": "class_I_single_stranded",
+      "pearson_step10": 0.7148096735245092,
+      "pearson_step11": 0.6550543866710161,
+      "delta": -0.05975528685349307
+    },
+    {
+      "group": "class_VI_misc",
+      "pearson_step10": 0.6231187770884375,
+      "pearson_step11": 0.5942356947880714,
+      "delta": -0.02888308230036618
+    },
+    {
+      "group": "class_V_small_fragment",
+      "pearson_step10": 0.4319648438336845,
+      "pearson_step11": 0.4319648438336845,
+      "delta": 0.0
+    }
+  ],
+  "outputs": {
+    "metrics": "C:\\Users\\Naveen\\Desktop\\MTP2\\outputs\\step11_augmented_tuned_metrics.csv",
+    "predictions": "C:\\Users\\Naveen\\Desktop\\MTP2\\outputs\\step11_augmented_tuned_predictions.csv"
+  }
+}

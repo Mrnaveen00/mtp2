@@ -1,0 +1,20 @@
+{
+  "columns": [
+    "record_id",
+    "pdb_id",
+    "pkd",
+    "delta_g_kcal_mol",
+    "temperature_k",
+    "ph",
+    "protein_chains",
+    "rna_chains",
+    "rna_class",
+    "source",
+    "quality_flag",
+    "include_in_training",
+    "notes"
+  ],
+  "target_primary": "delta_g_kcal_mol",
+  "target_secondary": "pkd",
+  "notes": "Built from PredPRBA-like data_table.xls (103 non-redundant complexes)."
+}

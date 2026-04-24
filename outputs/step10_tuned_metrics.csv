@@ -1,0 +1,7 @@
+group,n_samples,n_selected_features,selected_features,pearson_r,mae,r2,best_params_json
+class_III_tRNA,8,1,sheet_pct,0.6426616643697157,1.5129300290148415,0.18616817106769312,"{""learning_rate"": 0.1, ""max_depth"": 2, ""min_samples_leaf"": 2, ""n_estimators"": 300, ""subsample"": 0.8}"
+class_II_duplex,34,3,polar_count|protein_hbond_capacity|rna_c_count,0.6146394032537744,1.3128699222719624,0.3600109172952376,"{""learning_rate"": 0.1, ""max_depth"": 2, ""min_samples_leaf"": 2, ""n_estimators"": 300, ""subsample"": 0.8}"
+class_IV_loop,9,1,aromatic_positive_count,0.7180281822183623,0.9326669509762786,0.44239209809235236,"{""learning_rate"": 0.1, ""max_depth"": 3, ""min_samples_leaf"": 2, ""n_estimators"": 300, ""subsample"": 1.0}"
+class_I_single_stranded,21,2,polar_pct|rna_c_count,0.8285317707111081,1.0637113282439652,0.68114426357365,"{""learning_rate"": 0.03, ""max_depth"": 3, ""min_samples_leaf"": 2, ""n_estimators"": 100, ""subsample"": 1.0}"
+class_VI_misc,20,2,rna_residue_count|aromatic_positive_count,0.6555091473703656,0.9862784719342901,0.41382500825861723,"{""learning_rate"": 0.1, ""max_depth"": 2, ""min_samples_leaf"": 2, ""n_estimators"": 100, ""subsample"": 0.8}"
+class_V_small_fragment,11,4,rna_residue_count|atom_count|rna_au_count|protein_hbond_capacity_pct,0.828225989077303,1.208412037549512,0.5310648033758469,"{""learning_rate"": 0.03, ""max_depth"": 3, ""min_samples_leaf"": 1, ""n_estimators"": 300, ""subsample"": 0.8}"

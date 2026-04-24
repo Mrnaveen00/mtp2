@@ -1,0 +1,12 @@
+{
+  "target": "delta_g_kcal_mol",
+  "master_csv_used": "C:\\Users\\Naveen\\Desktop\\MTP2\\outputs\\master_dataset_classified.csv",
+  "n_rows_used": 103,
+  "n_groups_evaluated": 6,
+  "feature_count": 45,
+  "outputs": {
+    "features": "C:\\Users\\Naveen\\Desktop\\MTP2\\outputs\\step5_features.csv",
+    "metrics": "C:\\Users\\Naveen\\Desktop\\MTP2\\outputs\\step5_metrics_by_group.csv",
+    "predictions": "C:\\Users\\Naveen\\Desktop\\MTP2\\outputs\\step5_loocv_predictions.csv"
+  }
+}

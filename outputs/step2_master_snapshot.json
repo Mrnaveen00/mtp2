@@ -1,0 +1,16 @@
+{
+  "rows_total": 103,
+  "unique_pdb_ids": 103,
+  "missing_delta_g": 0,
+  "missing_temperature_k": 0,
+  "missing_ph": 56,
+  "missing_rna_class": 0,
+  "class_counts": {
+    "class_II_duplex": 34,
+    "class_I_single_stranded": 21,
+    "class_VI_misc": 20,
+    "class_V_small_fragment": 11,
+    "class_IV_loop": 9,
+    "class_III_tRNA": 8
+  }
+}

@@ -1,0 +1,5 @@
+Total unique IDs: 143
+Downloaded .pdb: 40
+Downloaded .cif: 0
+Skipped existing: 103
+Failed: 0

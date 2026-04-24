@@ -1,0 +1,19 @@
+{
+  "tables": [
+    "C:\\Users\\Naveen\\Desktop\\MTP2\\outputs\\reports\\table_classwise_pearson_comparison.csv",
+    "C:\\Users\\Naveen\\Desktop\\MTP2\\outputs\\reports\\table_average_pearson.csv",
+    "C:\\Users\\Naveen\\Desktop\\MTP2\\outputs\\reports\\table_results_overview.csv",
+    "C:\\Users\\Naveen\\Desktop\\MTP2\\outputs\\reports\\table_selected_features.csv",
+    "C:\\Users\\Naveen\\Desktop\\MTP2\\outputs\\reports\\table_selected_feature_frequency.csv",
+    "C:\\Users\\Naveen\\Desktop\\MTP2\\outputs\\reports\\table_benchmark_by_model.csv"
+  ],
+  "figures": [
+    "C:\\Users\\Naveen\\Desktop\\MTP2\\outputs\\reports\\fig_classwise_pearson_comparison.png",
+    "C:\\Users\\Naveen\\Desktop\\MTP2\\outputs\\reports\\fig_tuned_gbrt_pred_vs_exp.png",
+    "C:\\Users\\Naveen\\Desktop\\MTP2\\outputs\\reports\\fig_selected_feature_frequency.png",
+    "C:\\Users\\Naveen\\Desktop\\MTP2\\outputs\\reports\\fig_tuned_classwise_metrics.png",
+    "C:\\Users\\Naveen\\Desktop\\MTP2\\outputs\\reports\\fig_tuning_gain_by_class.png",
+    "C:\\Users\\Naveen\\Desktop\\MTP2\\outputs\\reports\\fig_benchmark_model_comparison.png"
+  ],
+  "report_markdown": "C:\\Users\\Naveen\\Desktop\\MTP2\\outputs\\reports\\report_summary.md"
+}

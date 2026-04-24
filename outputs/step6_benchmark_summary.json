@@ -1,0 +1,17 @@
+{
+  "target": "delta_g_kcal_mol",
+  "n_metric_rows": 42,
+  "models_tested": [
+    "LR",
+    "KNNR",
+    "SVR",
+    "DTR",
+    "RFR",
+    "ERRT",
+    "PredPRBA_GBRT"
+  ],
+  "outputs": {
+    "metrics": "C:\\Users\\Naveen\\Desktop\\MTP2\\outputs\\step6_benchmark_metrics.csv",
+    "predictions": "C:\\Users\\Naveen\\Desktop\\MTP2\\outputs\\step6_benchmark_predictions.csv"
+  }
+}
