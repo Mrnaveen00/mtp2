@@ -11,7 +11,13 @@ def _join_url(base: str, path: str) -> str:
     return base.rstrip("/") + "/" + path.lstrip("/")
 
 
-def _http_json(method: str, url: str, payload: dict | None, headers: dict[str, str], timeout: int) -> dict:
+def _http_json(
+    method: str,
+    url: str,
+    payload: dict | None,
+    headers: dict[str, str],
+    timeout: int,
+) -> tuple[int, dict[str, str], dict]:
     body = None
     req_headers = dict(headers)
     if payload is not None:
@@ -20,10 +26,11 @@ def _http_json(method: str, url: str, payload: dict | None, headers: dict[str, s
 
     req = request.Request(url=url, method=method, data=body, headers=req_headers)
     with request.urlopen(req, timeout=timeout) as resp:
+        status = resp.status
+        resp_headers = {k.lower(): v for k, v in resp.headers.items()}
         raw = resp.read().decode("utf-8")
-        if not raw.strip():
-            return {}
-        return json.loads(raw)
+        data = json.loads(raw) if raw.strip() else {}
+        return status, resp_headers, data
 
 
 def _mock_structure_from_sequences(protein: str, rna: str) -> str:
@@ -73,13 +80,15 @@ class NvidiaNimClient:
             }
 
         predict_url = _join_url(self.settings.nim_base_url, self.settings.nim_predict_path)
+        poll_seconds = int(self.settings.nim_poll_interval_sec * self.settings.nim_max_poll_attempts) or 300
         headers = {
             "Authorization": f"Bearer {self.settings.nim_api_key}",
             "Accept": "application/json",
+            "NVCF-POLL-SECONDS": str(poll_seconds),
         }
 
         try:
-            initial = _http_json(
+            status, resp_headers, body_json = _http_json(
                 method="POST",
                 url=predict_url,
                 payload=payload,
@@ -87,46 +96,50 @@ class NvidiaNimClient:
                 timeout=self.settings.nim_timeout_sec,
             )
         except error.HTTPError as exc:
-            body = exc.read().decode("utf-8", errors="ignore")
-            raise RuntimeError(f"NIM request failed: {exc.code} {body}") from exc
+            err_body = exc.read().decode("utf-8", errors="ignore")
+            raise RuntimeError(f"NIM request failed: {exc.code} {err_body}") from exc
         except error.URLError as exc:
             raise RuntimeError(f"NIM request error: {exc.reason}") from exc
 
-        if any(k in initial for k in ("structure", "pdb", "cif", "mmcif", "structures_with_scores", "structure_content")):
-            initial["source"] = "nim-immediate"
-            return initial
+        # 200: structure returned immediately in body.
+        if status == 200:
+            body_json["source"] = "nim-immediate"
+            body_json["job_id"] = resp_headers.get("nvcf-reqid")
+            return body_json
 
-        job_id = initial.get("job_id") or initial.get("id")
-        if not job_id:
-            raise RuntimeError("NIM response did not include structure content or job id")
+        # 202: NVCF async pending; poll status endpoint using NVCF-REQID.
+        if status == 202:
+            job_id = resp_headers.get("nvcf-reqid")
+            if not job_id:
+                raise RuntimeError("NIM returned 202 without NVCF-REQID header")
 
-        status_url = _join_url(
-            self.settings.nim_base_url,
-            self.settings.nim_status_path_template.format(job_id=job_id),
-        )
-
-        for _ in range(self.settings.nim_max_poll_attempts):
-            time.sleep(self.settings.nim_poll_interval_sec)
-            poll = _http_json(
-                method="GET",
-                url=status_url,
-                payload=None,
-                headers=headers,
-                timeout=self.settings.nim_timeout_sec,
+            status_url = _join_url(
+                self.settings.nim_base_url,
+                self.settings.nim_status_path_template.format(job_id=job_id),
             )
 
-            state = str(poll.get("status", "")).lower()
-            if state in {"succeeded", "completed", "done"}:
-                poll["job_id"] = str(job_id)
-                poll["source"] = "nim-polled"
-                return poll
+            for _ in range(self.settings.nim_max_poll_attempts):
+                time.sleep(self.settings.nim_poll_interval_sec)
+                try:
+                    s, _h, poll = _http_json(
+                        method="GET",
+                        url=status_url,
+                        payload=None,
+                        headers=headers,
+                        timeout=self.settings.nim_timeout_sec,
+                    )
+                except error.HTTPError as exc:
+                    err_body = exc.read().decode("utf-8", errors="ignore")
+                    raise RuntimeError(f"NIM poll failed: {exc.code} {err_body}") from exc
 
-            if state in {"failed", "error", "cancelled"}:
-                raise RuntimeError(f"NIM job failed: {poll}")
+                if s == 200:
+                    poll["job_id"] = str(job_id)
+                    poll["source"] = "nim-polled"
+                    return poll
+                if s == 202:
+                    continue
+                raise RuntimeError(f"Unexpected NIM poll status {s}: {poll}")
 
-            if any(k in poll for k in ("structure", "pdb", "cif", "mmcif", "structures_with_scores", "structure_content")):
-                poll["job_id"] = str(job_id)
-                poll["source"] = "nim-polled"
-                return poll
+            raise TimeoutError("Timed out waiting for NVIDIA NIM folding job")
 
-        raise TimeoutError("Timed out waiting for NVIDIA NIM folding job")
+        raise RuntimeError(f"Unexpected NIM response status {status}: {body_json}")

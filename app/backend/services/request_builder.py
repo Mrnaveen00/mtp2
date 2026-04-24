@@ -11,18 +11,14 @@ def normalize_rna_sequence(seq: str) -> str:
     return "".join(ch for ch in cleaned if ch in {"A", "U", "C", "G"})
 
 
-def _query_only_msa_dict(sequence: str, tag: str) -> dict:
-    # API requires msa / paired_msa to be dictionary objects.
-    # Query-only alignment is represented as one record in a synthetic database bucket.
+def _query_only_msa_dict(sequence: str) -> dict:
+    # OpenFold3 NIM expects MSA as: main_db -> csv -> { alignment, format }.
+    # A query-only alignment is a single-row CSV with the query sequence.
     return {
-        "query_only": {
-            "a3m": {
-                "records": [
-                    {
-                        "id": tag,
-                        "sequence": sequence,
-                    }
-                ]
+        "main_db": {
+            "csv": {
+                "alignment": f"key,sequence\n-1,{sequence}",
+                "format": "csv",
             }
         }
     }
@@ -37,6 +33,7 @@ def build_openfold3_request(
     rna = normalize_rna_sequence(rna_sequence)
 
     return {
+        "request_id": job_name,
         "inputs": [
             {
                 "input_id": job_name,
@@ -45,18 +42,16 @@ def build_openfold3_request(
                         "type": "protein",
                         "id": "A",
                         "sequence": protein,
-                        "msa": _query_only_msa_dict(protein, "protein_query"),
-                        "paired_msa": _query_only_msa_dict(protein, "protein_query"),
+                        "msa": _query_only_msa_dict(protein),
                     },
                     {
                         "type": "rna",
-                        "id": "R",
+                        "id": "B",
                         "sequence": rna,
-                        "msa": _query_only_msa_dict(rna, "rna_query"),
+                        "msa": _query_only_msa_dict(rna),
                     },
                 ],
-                "diffusion_samples": 1,
-                "output_format": "mmcif",
+                "output_format": "pdb",
             }
-        ]
+        ],
     }
